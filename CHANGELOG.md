@@ -1,5 +1,11 @@
 # dbt-snowflake-cortex Changelog
 
+## 1.5.0 - 2026-12-03 - Agent COPY GRANTS Support
+
+* added `meta.copy_grants` config option to the `agent` materialization, which adds `COPY GRANTS` to `CREATE OR REPLACE AGENT` so a replaced agent retains the original agent's access privileges
+* `snowflake__get_create_agent_sql` now accepts an optional `copy_grants` argument (defaults to `false`)
+* `snowflake__create_replace_or_alter_agent` raises a compiler error if `meta.copy_grants` is set without `meta.create_or_replace`, since `COPY GRANTS` is only valid with `CREATE OR REPLACE AGENT`
+
 ## 1.4.0 - 2026-11-24 - dbt v2 (Fusion) Support & Snowflake Intelligence Integration
 
 * loosened `require-dbt-version` upper bound from 2.0.0 to 3.0.0 so the package can be installed against dbt v2 (Fusion) 2.0.x runtimes

@@ -18,6 +18,7 @@
     {%- set profile = dbt_monitorial_snowflake_cortex.config_meta_get('profile') -%}
     {%- set specification = dbt_monitorial_snowflake_cortex.config_meta_get('specification') -%}
     {%- set create_or_replace = dbt_monitorial_snowflake_cortex.config_meta_get('create_or_replace', false) -%}
+    {%- set copy_grants = dbt_monitorial_snowflake_cortex.config_meta_get('copy_grants', false) -%}
     {%- set append_environment_to_comment = dbt_monitorial_snowflake_cortex.config_meta_get('append_environment_to_comment', true) -%}
     {%- set identifier = model['alias'] -%}
 
@@ -27,6 +28,10 @@
         {%- if not specification -%}
             {{ exceptions.raise_compiler_error("Must specify either 'specification' or put the YAML specification as the model's SQL content.") }}
         {%- endif -%}
+    {%- endif -%}
+
+    {%- if copy_grants and not create_or_replace -%}
+        {{ exceptions.raise_compiler_error("'copy_grants' requires 'create_or_replace' to be true. COPY GRANTS is only valid with CREATE OR REPLACE AGENT.") }}
     {%- endif -%}
 
     {% if create_or_replace %}
@@ -53,7 +58,7 @@
             {{ log("Relation already exists at {}. It will be replaced.".format(existing_relation), info=True) }}
         {% endif %}
         {% call statement('main') -%}
-            {{ dbt_monitorial_snowflake_cortex.snowflake__get_create_agent_sql(target_relation, create_statement, comment, profile, specification) }}
+            {{ dbt_monitorial_snowflake_cortex.snowflake__get_create_agent_sql(target_relation, create_statement, comment, profile, specification, copy_grants) }}
         {%- endcall %}
     {% else %}
         {% call statement('main') -%}
