@@ -13,7 +13,7 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
-{% macro snowflake__get_create_agent_sql(relation, create_statement, comment, profile, specification) -%}
+{% macro snowflake__get_create_agent_sql(relation, create_statement, comment, profile, specification, copy_grants=false) -%}
 {#-
 --  Produce DDL that creates a a agent with the given specification.
 --
@@ -24,11 +24,17 @@
 --  - comment: str - optional comment for the agent
 --  - profile: str - optional profile for the agent
 --  - specification: str - the specification for the agent, either as a YAML string or as a path to a YAML file. If not provided, the macro will attempt to use the model's SQL content as the specification.
+--  - copy_grants: bool - when true, adds COPY GRANTS so the replacement agent retains the original agent's access privileges. Only meaningful with CREATE OR REPLACE.
 --  Returns:
 --      A valid DDL statement which will result in a new agent.
 -#}
 
+  {%- set copy_grants = dbt_monitorial_snowflake_cortex.as_bool(copy_grants) -%}
+
   {{ create_statement }} {{ relation }}
+    {%- if copy_grants %}
+    COPY GRANTS
+    {%- endif %}
     {%- if comment %}
     COMMENT = '{{ comment | replace("'", "''") }}'
     {%- endif %}

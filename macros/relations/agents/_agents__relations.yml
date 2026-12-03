@@ -4,19 +4,30 @@
 version: 2
 
 macros:
+  - name: snowflake__validate_agent_config
+    description: >
+      Validates agent materialization config (specification presence,
+      copy_grants requiring create_or_replace) before the `agent`
+      materialization mutates any session state. Called before
+      set_query_tag() so an invalid config raises a compiler error without
+      leaving a stale query tag set on the session.
+    docs:
+      show: true
+
   - name: snowflake__create_replace_or_alter_agent
     description: >
       Orchestrator macro for the agent materialization. Reads config values
-      (comment, profile, specification, create_or_replace, append_environment_to_comment),
+      (comment, profile, specification, create_or_replace, copy_grants, append_environment_to_comment),
       determines whether to create or alter, and delegates to the appropriate
       DDL-generation macros. Falls back to the model's SQL body as the specification.
+      Raises a compiler error if copy_grants is set without create_or_replace.
     docs:
       show: true
 
   - name: snowflake__get_create_agent_sql
     description: >
       Generates DDL to create a Snowflake Cortex Agent with a given YAML specification.
-      Produces CREATE [OR REPLACE] AGENT ... FROM SPECIFICATION $$ ... $$.
+      Produces CREATE [OR REPLACE] AGENT ... [COPY GRANTS] ... FROM SPECIFICATION $$ ... $$.
     docs:
       show: true
     arguments:
@@ -37,6 +48,12 @@ macros:
       - name: specification
         type: string
         description: YAML specification for the agent.
+      - name: copy_grants
+        type: boolean
+        description: >
+          When true, adds COPY GRANTS so the replacement agent retains the
+          original agent's access privileges. Only meaningful with CREATE OR
+          REPLACE. Defaults to false.
 
   - name: snowflake__get_alter_agent_comment_and_profile_sql
     description: >

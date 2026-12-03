@@ -175,6 +175,8 @@ All custom parameters should be nested under the `meta` key in the model config 
 | `meta.comment`                  | Description of the agent                                   | No       | None    |
 | `meta.profile`                  | JSON string containing display name, avatar, and color     | No       | None    |
 | `meta.append_environment_to_comment` | Specifies whether to append the environment name to the comment | No       | true    |
+| `meta.create_or_replace`        | Use `CREATE OR REPLACE AGENT` instead of `CREATE AGENT IF NOT EXISTS` / `ALTER AGENT` | No | `false` |
+| `meta.copy_grants`              | Adds `COPY GRANTS` so a replaced agent retains the original agent's access privileges. Requires `meta.create_or_replace: true`. | No | `false` |
 | `meta.co_work_targets`          | List of target names (e.g. `['prod']`) for which this agent should be attached to the account's Snowflake Intelligence (CoWork) object. See [Snowflake Intelligence Integration](#snowflake-intelligence-integration). | No | `[]` (not attached to any target) |
 
 

@@ -15,6 +15,8 @@
 
 {%- materialization agent, adapter='snowflake' -%}
 
+  {% do dbt_monitorial_snowflake_cortex.snowflake__validate_agent_config() %}
+
   {% set original_query_tag = set_query_tag() %}
 
   {% set target_relation = api.Relation.create(identifier=model['alias'], schema=schema, database=database) %}
