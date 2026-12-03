@@ -41,8 +41,21 @@
 {%- if 'copy grants' not in ddl_copy_grants | lower -%}
     {%- do assertions.append('missing COPY GRANTS when copy_grants=true') -%}
 {%- endif -%}
-{%- if ddl_copy_grants.lower().find('copy grants') > ddl_copy_grants.lower().find('my_agent') + 100 -%}
+{%- if not modules.re.search('MY_AGENT\s*COPY GRANTS', ddl_copy_grants, modules.re.IGNORECASE) -%}
     {%- do assertions.append('COPY GRANTS should appear immediately after the agent name') -%}
+{%- endif -%}
+
+{%- set ddl_string_false = dbt_monitorial_snowflake_cortex.snowflake__get_create_agent_sql(
+    relation='TEST_DB.TEST_SCHEMA.MY_AGENT',
+    create_statement='create or replace agent',
+    comment='Test agent',
+    profile='default_profile',
+    specification='name: my_agent\nmodel: claude-4-sonnet',
+    copy_grants='false'
+) | trim -%}
+
+{%- if 'copy grants' in ddl_string_false | lower -%}
+    {%- do assertions.append("COPY GRANTS should not be present when copy_grants is the string 'false'") -%}
 {%- endif -%}
 
 {%- if assertions | length > 0 -%}

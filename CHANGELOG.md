@@ -5,6 +5,9 @@
 * added `meta.copy_grants` config option to the `agent` materialization, which adds `COPY GRANTS` to `CREATE OR REPLACE AGENT` so a replaced agent retains the original agent's access privileges
 * `snowflake__get_create_agent_sql` now accepts an optional `copy_grants` argument (defaults to `false`)
 * `snowflake__create_replace_or_alter_agent` raises a compiler error if `meta.copy_grants` is set without `meta.create_or_replace`, since `COPY GRANTS` is only valid with `CREATE OR REPLACE AGENT`
+* added `as_bool` helper macro so a quoted config string like `"false"` is correctly treated as falsy instead of truthy; `copy_grants` is now coerced through it in both `snowflake__get_create_agent_sql` and `snowflake__create_replace_or_alter_agent`
+* added `snowflake__validate_agent_config`, called by the `agent` materialization before `set_query_tag()`, so an invalid config (missing specification, or `copy_grants` without `create_or_replace`) raises before the session's query tag is mutated, instead of leaking a stale tag on failure
+* added `test_as_bool` integration test and extended `test_create_agent_sql` to cover the `copy_grants` string-`"false"` case and assert `COPY GRANTS` is placed immediately after the agent name
 
 ## 1.4.0 - 2026-11-24 - dbt v2 (Fusion) Support & Snowflake Intelligence Integration
 

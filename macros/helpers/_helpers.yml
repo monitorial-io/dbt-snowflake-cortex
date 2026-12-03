@@ -19,3 +19,18 @@ macros:
       - name: default
         type: any
         description: Value to return if the key is not found. Defaults to none.
+
+  - name: as_bool
+    description: >
+      Coerces a config value into a real Python boolean. Needed because a
+      quoted string like "false" is truthy in Jinja, so string config values
+      must be explicitly parsed rather than used directly in boolean checks.
+    docs:
+      show: true
+    arguments:
+      - name: value
+        type: any
+        description: The raw config value to coerce (bool, string, int, or none).
+      - name: default
+        type: boolean
+        description: Value to return when `value` is none. Defaults to false.

@@ -29,6 +29,8 @@
 --      A valid DDL statement which will result in a new agent.
 -#}
 
+  {%- set copy_grants = dbt_monitorial_snowflake_cortex.as_bool(copy_grants) -%}
+
   {{ create_statement }} {{ relation }}
     {%- if copy_grants %}
     COPY GRANTS
