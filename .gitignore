@@ -9,3 +9,4 @@ dbt_modules/
 profiles.yml
 settings.local.json
 .claude/
+.cortex/
