@@ -41,8 +41,11 @@
 {%- if 'copy grants' not in ddl_copy_grants | lower -%}
     {%- do assertions.append('missing COPY GRANTS when copy_grants=true') -%}
 {%- endif -%}
-{%- if not modules.re.search('MY_AGENT\s*COPY GRANTS', ddl_copy_grants, modules.re.IGNORECASE) -%}
-    {%- do assertions.append('COPY GRANTS should appear immediately after the agent name') -%}
+{%- if not modules.re.search('PROFILE\s*=\s*\'default_profile\'\s*COPY GRANTS\s*FROM SPECIFICATION', ddl_copy_grants, modules.re.IGNORECASE) -%}
+    {%- do assertions.append('COPY GRANTS should appear immediately before FROM SPECIFICATION, after COMMENT and PROFILE') -%}
+{%- endif -%}
+{%- if not modules.re.search('(?is)COMMENT\s*=.*PROFILE\s*=.*COPY GRANTS', ddl_copy_grants) -%}
+    {%- do assertions.append('clause order must be COMMENT, PROFILE, COPY GRANTS') -%}
 {%- endif -%}
 
 {%- set ddl_string_false = dbt_monitorial_snowflake_cortex.snowflake__get_create_agent_sql(

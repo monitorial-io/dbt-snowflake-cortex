@@ -32,14 +32,14 @@
   {%- set copy_grants = dbt_monitorial_snowflake_cortex.as_bool(copy_grants) -%}
 
   {{ create_statement }} {{ relation }}
-    {%- if copy_grants %}
-    COPY GRANTS
-    {%- endif %}
     {%- if comment %}
     COMMENT = '{{ comment | replace("'", "''") }}'
     {%- endif %}
     {%- if profile %}
     PROFILE = '{{ profile }}'
+    {%- endif %}
+    {%- if copy_grants %}
+    COPY GRANTS
     {%- endif %}
     FROM SPECIFICATION
     $$

@@ -1,5 +1,12 @@
 # dbt-snowflake-cortex Changelog
 
+## 1.5.1 - 2026-12-07 - Fix CREATE AGENT Clause Ordering
+
+* fixed `snowflake__get_create_agent_sql` emitting `COPY GRANTS` before `COMMENT` and `PROFILE`, which Snowflake's parser rejects (`SQL compilation error: syntax error line N unexpected 'COMMENT'`) even though it matches the order listed in the CREATE AGENT doc page. The only clause order Snowflake actually accepts is `COMMENT`, `PROFILE`, `COPY GRANTS`, immediately before `FROM SPECIFICATION`; `copy_grants` is now emitted last
+* `snowflake__get_alter_agent_comment_and_profile_sql` (ALTER AGENT) does not support `COPY GRANTS` and was unaffected
+* corrected `test_create_agent_sql`'s `copy_grants` assertion, which previously asserted the broken `COPY GRANTS` placement (immediately after the agent name) introduced in 1.5.0; it now asserts `COMMENT`, `PROFILE`, `COPY GRANTS`, `FROM SPECIFICATION` order
+* added `test_create_agent_copy_grants` integration test model exercising `CREATE OR REPLACE AGENT` with `copy_grants`, `comment`, and `profile` all set together, to catch a regression of this exact ordering bug end-to-end against a real Snowflake account
+
 ## 1.5.0 - 2026-12-03 - Agent COPY GRANTS Support
 
 * added `meta.copy_grants` config option to the `agent` materialization, which adds `COPY GRANTS` to `CREATE OR REPLACE AGENT` so a replaced agent retains the original agent's access privileges
