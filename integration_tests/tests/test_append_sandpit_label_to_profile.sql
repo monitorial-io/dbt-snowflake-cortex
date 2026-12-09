@@ -20,14 +20,23 @@
     {%- do assertions.append('other profile keys must be preserved unchanged') -%}
 {%- endif -%}
 
-{#- database with no '_SANDPIT_' marker falls back to the full value -#}
+{#- database with no '_SANDPIT_' marker is left unchanged - the full
+   database name must not be disclosed account-wide via display_name -#}
 {%- set result_no_marker = dbt_monitorial_snowflake_cortex.append_sandpit_label_to_profile(
     '{"display_name": "My Agent"}',
     'REPORTING_PROD'
 ) -%}
-{%- set parsed_no_marker = fromjson(result_no_marker) -%}
-{%- if parsed_no_marker.get('display_name') != 'My Agent (REPORTING_PROD)' -%}
-    {%- do assertions.append('expected fallback to full database name when "_SANDPIT_" is absent, got "' ~ parsed_no_marker.get('display_name') ~ '"') -%}
+{%- if result_no_marker != '{"display_name": "My Agent"}' -%}
+    {%- do assertions.append('expected profile to be returned unchanged when "_SANDPIT_" is absent from database, got "' ~ result_no_marker ~ '"') -%}
+{%- endif -%}
+
+{#- a none/falsy database is handled without raising -#}
+{%- set result_none_database = dbt_monitorial_snowflake_cortex.append_sandpit_label_to_profile(
+    '{"display_name": "My Agent"}',
+    none
+) -%}
+{%- if result_none_database != '{"display_name": "My Agent"}' -%}
+    {%- do assertions.append('expected profile to be returned unchanged when database is none, got "' ~ result_none_database ~ '"') -%}
 {%- endif -%}
 
 {#- falsy profile is returned unchanged, not raising -#}

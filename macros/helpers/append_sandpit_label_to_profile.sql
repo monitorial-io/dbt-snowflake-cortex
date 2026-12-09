@@ -24,9 +24,12 @@
 --  - profile: str - a JSON string (see the Profile Object section of the
 --      README), or none/empty. Returned unchanged if falsy or if it has no
 --      display_name key.
---  - database: str - typically target.database. The label used is
---      everything after the last '_SANDPIT_' if that marker is present
---      (e.g. 'MYDB_SANDPIT_JANE' -> 'JANE'), otherwise the full value.
+--  - database: str - typically target.database, or none. The label used is
+--      everything after the last '_SANDPIT_' marker. If `database` is
+--      falsy, or does not contain that marker, `profile` is returned
+--      unchanged rather than appending the full database name - the
+--      account-wide visibility of display_name means an arbitrary database
+--      name should not be disclosed to every agent viewer by default.
 --  Returns:
 --      A JSON string with display_name suffixed with ' (<label>)', or the
 --      original `profile` argument unchanged.
@@ -41,11 +44,10 @@
     {%- endif -%}
 
     {%- set sandpit_marker = '_SANDPIT_' -%}
-    {%- if sandpit_marker in database -%}
-        {%- set sandpit_label = database.split(sandpit_marker)[-1] -%}
-    {%- else -%}
-        {%- set sandpit_label = database -%}
+    {%- if not database or sandpit_marker not in database -%}
+        {{ return(profile) }}
     {%- endif -%}
+    {%- set sandpit_label = database.split(sandpit_marker)[-1] -%}
 
     {%- do profile_obj.update({'display_name': profile_obj['display_name'] ~ ' (' ~ sandpit_label ~ ')'}) -%}
     {{ return(tojson(profile_obj)) }}

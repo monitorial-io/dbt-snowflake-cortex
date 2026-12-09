@@ -36,7 +36,7 @@
     COMMENT = '{{ comment | replace("'", "''") }}'
     {%- endif %}
     {%- if profile %}
-    PROFILE = '{{ profile }}'
+    PROFILE = '{{ profile | replace("'", "''") }}'
     {%- endif %}
     {%- if copy_grants %}
     COPY GRANTS

@@ -17,7 +17,8 @@ macros:
   - name: snowflake__create_replace_or_alter_agent
     description: >
       Orchestrator macro for the agent materialization. Reads config values
-      (comment, profile, specification, create_or_replace, copy_grants, append_environment_to_comment),
+      (comment, profile, specification, create_or_replace, copy_grants, append_environment_to_comment,
+      append_sandpit_to_display_name),
       determines whether to create or alter, and delegates to the appropriate
       DDL-generation macros. Falls back to the model's SQL body as the specification.
       Raises a compiler error if copy_grants is set without create_or_replace.

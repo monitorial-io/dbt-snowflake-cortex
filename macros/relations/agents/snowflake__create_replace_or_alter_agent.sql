@@ -41,7 +41,7 @@
     {%- set create_or_replace = dbt_monitorial_snowflake_cortex.config_meta_get('create_or_replace', false) -%}
     {%- set copy_grants = dbt_monitorial_snowflake_cortex.as_bool(dbt_monitorial_snowflake_cortex.config_meta_get('copy_grants', false)) -%}
     {%- set append_environment_to_comment = dbt_monitorial_snowflake_cortex.config_meta_get('append_environment_to_comment', true) -%}
-    {%- set append_sandpit_to_display_name = dbt_monitorial_snowflake_cortex.config_meta_get('append_sandpit_to_display_name', true) -%}
+    {%- set append_sandpit_to_display_name = dbt_monitorial_snowflake_cortex.as_bool(dbt_monitorial_snowflake_cortex.config_meta_get('append_sandpit_to_display_name', true)) -%}
     {%- set identifier = model['alias'] -%}
 
     {%- if not specification -%}
@@ -73,10 +73,13 @@
     -- CoWork list with no environment context. target.name is typically the
     -- same (e.g. 'local-dev') across every developer's personal sandpit, so
     -- append_environment_to_comment's target.name suffix can't tell sandpits
-    -- apart either - derive a label from target.database instead.
+    -- apart either - derive a label from the agent's resolved database
+    -- instead (not target.database directly, so a model-level `database:`
+    -- override is honored rather than always labeling with the target's
+    -- default database).
     -#}
     {%- if append_sandpit_to_display_name and target.name != 'prod' -%}
-        {%- set profile = dbt_monitorial_snowflake_cortex.append_sandpit_label_to_profile(profile, target.database) -%}
+        {%- set profile = dbt_monitorial_snowflake_cortex.append_sandpit_label_to_profile(profile, database) -%}
     {%- endif -%}
 
     {% set existing_relation = load_relation(this) %}

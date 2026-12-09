@@ -41,8 +41,10 @@ macros:
       display_name, e.g. to distinguish one developer's personal sandpit
       deployment of an agent from another's in Snowsight's Agents / CoWork
       list, which shows display_name account-wide with no environment
-      context. Returns the profile unchanged if it is falsy or has no
-      display_name key.
+      context. Returns the profile unchanged if it is falsy, has no
+      display_name key, or if database is falsy or has no '_SANDPIT_'
+      marker - a database name is never disclosed account-wide unless it
+      already matches that naming convention.
     docs:
       show: true
     arguments:
@@ -54,7 +56,8 @@ macros:
       - name: database
         type: string
         description: >
-          Typically target.database. The label used is everything after the
-          last '_SANDPIT_' if that marker is present (e.g.
-          'MYDB_SANDPIT_JANE' -> 'JANE'), otherwise the full value.
+          The agent's resolved database (honoring a model-level `database:`
+          override), or none. The label used is everything after the last
+          '_SANDPIT_' marker (e.g. 'MYDB_SANDPIT_JANE' -> 'JANE'); if that
+          marker is absent, profile is returned unchanged.
 

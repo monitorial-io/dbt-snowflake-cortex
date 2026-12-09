@@ -27,6 +27,17 @@
     {%- do assertions.append('missing PROFILE') -%}
 {%- endif -%}
 
+{#- a single quote in profile (e.g. an apostrophe in display_name) must be
+   escaped, or the DDL's PROFILE string literal breaks -#}
+{%- set ddl_quoted_profile = dbt_monitorial_snowflake_cortex.snowflake__get_alter_agent_comment_and_profile_sql(
+    relation='TEST_DB.TEST_SCHEMA.MY_AGENT',
+    comment='Updated comment',
+    profile='{"display_name": "Jane\'s Agent"}'
+) | trim -%}
+{%- if "Jane''s Agent" not in ddl_quoted_profile -%}
+    {%- do assertions.append("profile containing a single quote must be escaped (doubled), not dropped") -%}
+{%- endif -%}
+
 {%- if assertions | length > 0 -%}
     {{ exceptions.raise_compiler_error('test_alter_agent_sql FAILED: ' ~ assertions | join(', ') ~ '\nActual DDL:\n' ~ ddl) }}
 {%- endif %}
