@@ -41,6 +41,7 @@
     {%- set create_or_replace = dbt_monitorial_snowflake_cortex.config_meta_get('create_or_replace', false) -%}
     {%- set copy_grants = dbt_monitorial_snowflake_cortex.as_bool(dbt_monitorial_snowflake_cortex.config_meta_get('copy_grants', false)) -%}
     {%- set append_environment_to_comment = dbt_monitorial_snowflake_cortex.config_meta_get('append_environment_to_comment', true) -%}
+    {%- set append_sandpit_to_display_name = dbt_monitorial_snowflake_cortex.config_meta_get('append_sandpit_to_display_name', true) -%}
     {%- set identifier = model['alias'] -%}
 
     {%- if not specification -%}
@@ -65,6 +66,17 @@
         {%- set comment = (comment ~ ' [' ~ target.name ~ ']') if comment else '[' ~ target.name ~ ']' -%}
     {%- else -%}
         {%- set comment = comment -%}
+    {%- endif -%}
+
+    {#-
+    -- profile.display_name is shown account-wide in Snowsight's Agents /
+    -- CoWork list with no environment context. target.name is typically the
+    -- same (e.g. 'local-dev') across every developer's personal sandpit, so
+    -- append_environment_to_comment's target.name suffix can't tell sandpits
+    -- apart either - derive a label from target.database instead.
+    -#}
+    {%- if append_sandpit_to_display_name and target.name != 'prod' -%}
+        {%- set profile = dbt_monitorial_snowflake_cortex.append_sandpit_label_to_profile(profile, target.database) -%}
     {%- endif -%}
 
     {% set existing_relation = load_relation(this) %}

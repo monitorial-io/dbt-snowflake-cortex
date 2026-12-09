@@ -1,5 +1,10 @@
 # dbt-snowflake-cortex Changelog
 
+## 1.6.0 - 2026-12-09 - Sandpit Label on Agent Display Name
+
+* added `meta.append_sandpit_to_display_name` config option (default `true`) to the `agent` materialization, which appends a label derived from `target.database` to `profile.display_name` (e.g. `MYDB_SANDPIT_JANE` -> `Agent Name (JANE)`), suppressed when `target.name == 'prod'`
+* motivation: `profile.display_name` is shown account-wide in Snowsight's Agents / CoWork list with no environment context, and `target.name` is often identical across every developer's personal sandpit (e.g. `local-dev`), so the existing `append_environment_to_comment` option can't distinguish one developer's agent from another's there
+
 ## 1.5.1 - 2026-12-07 - Fix CREATE AGENT Clause Ordering
 
 * fixed `snowflake__get_create_agent_sql` emitting `COPY GRANTS` before `COMMENT` and `PROFILE`, which Snowflake's parser rejects (`SQL compilation error: syntax error line N unexpected 'COMMENT'`) even though it matches the order listed in the CREATE AGENT doc page. The only clause order Snowflake actually accepts is `COMMENT`, `PROFILE`, `COPY GRANTS`, immediately before `FROM SPECIFICATION`; `copy_grants` is now emitted last
