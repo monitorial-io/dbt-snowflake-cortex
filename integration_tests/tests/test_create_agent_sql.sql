@@ -61,6 +61,19 @@
     {%- do assertions.append("COPY GRANTS should not be present when copy_grants is the string 'false'") -%}
 {%- endif -%}
 
+{#- a single quote in profile (e.g. an apostrophe in display_name) must be
+   escaped, or the DDL's PROFILE string literal breaks -#}
+{%- set ddl_quoted_profile = dbt_monitorial_snowflake_cortex.snowflake__get_create_agent_sql(
+    relation='TEST_DB.TEST_SCHEMA.MY_AGENT',
+    create_statement='create or replace agent',
+    comment='Test agent',
+    profile='{"display_name": "Jane\'s Agent"}',
+    specification='name: my_agent\nmodel: claude-4-sonnet'
+) | trim -%}
+{%- if "Jane''s Agent" not in ddl_quoted_profile -%}
+    {%- do assertions.append("profile containing a single quote must be escaped (doubled), not dropped") -%}
+{%- endif -%}
+
 {%- if assertions | length > 0 -%}
     {{ exceptions.raise_compiler_error('test_create_agent_sql FAILED: ' ~ assertions | join(', ') ~ '\nActual DDL:\n' ~ ddl ~ '\nActual DDL (copy_grants):\n' ~ ddl_copy_grants) }}
 {%- endif %}

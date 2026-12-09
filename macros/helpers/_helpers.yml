@@ -34,3 +34,30 @@ macros:
       - name: default
         type: boolean
         description: Value to return when `value` is none. Defaults to false.
+
+  - name: append_sandpit_label_to_profile
+    description: >
+      Appends a label derived from a database name to an agent profile's
+      display_name, e.g. to distinguish one developer's personal sandpit
+      deployment of an agent from another's in Snowsight's Agents / CoWork
+      list, which shows display_name account-wide with no environment
+      context. Returns the profile unchanged if it is falsy, has no
+      display_name key, or if database is falsy or has no '_SANDPIT_'
+      marker - a database name is never disclosed account-wide unless it
+      already matches that naming convention.
+    docs:
+      show: true
+    arguments:
+      - name: profile
+        type: string
+        description: >
+          A profile JSON string (see the Profile Object section of the
+          README), or none/empty.
+      - name: database
+        type: string
+        description: >
+          The agent's resolved database (honoring a model-level `database:`
+          override), or none. The label used is everything after the last
+          '_SANDPIT_' marker (e.g. 'MYDB_SANDPIT_JANE' -> 'JANE'); if that
+          marker is absent, profile is returned unchanged.
+

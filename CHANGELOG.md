@@ -1,5 +1,12 @@
 # dbt-snowflake-cortex Changelog
 
+## 1.6.0 - 2026-12-09 - Sandpit Label on Agent Display Name
+
+* added `meta.append_sandpit_to_display_name` config option (default `true`, coerced through `as_bool` so a quoted `"false"` is honored) to the `agent` materialization, which appends a label to `profile.display_name` derived from the agent's resolved database (respecting a model-level `database:` override rather than always using `target.database`) - only when that database name contains a `_SANDPIT_` marker (e.g. `MYDB_SANDPIT_JANE` -> `Agent Name (JANE)`); suppressed when `target.name == 'prod'`, when the database is unset, or when the marker is absent, so an arbitrary database name is never disclosed account-wide through display_name
+* motivation: `profile.display_name` is shown account-wide in Snowsight's Agents / CoWork list with no environment context, and `target.name` is often identical across every developer's personal sandpit (e.g. `local-dev`), so the existing `append_environment_to_comment` option can't distinguish one developer's agent from another's there
+* fixed `snowflake__get_create_agent_sql` and `snowflake__get_alter_agent_comment_and_profile_sql` interpolating `profile` into its `PROFILE = '...'` string literal without escaping embedded single quotes (pre-existing; a `display_name` containing an apostrophe already produced invalid DDL) - now escaped the same way `comment` already was
+* added `append_sandpit_label_to_profile` helper macro, covered by a new integration test, and escaping-regression coverage in `test_create_agent_sql`/`test_alter_agent_sql`
+
 ## 1.5.1 - 2026-12-07 - Fix CREATE AGENT Clause Ordering
 
 * fixed `snowflake__get_create_agent_sql` emitting `COPY GRANTS` before `COMMENT` and `PROFILE`, which Snowflake's parser rejects (`SQL compilation error: syntax error line N unexpected 'COMMENT'`) even though it matches the order listed in the CREATE AGENT doc page. The only clause order Snowflake actually accepts is `COMMENT`, `PROFILE`, `COPY GRANTS`, immediately before `FROM SPECIFICATION`; `copy_grants` is now emitted last
